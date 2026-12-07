@@ -1,0 +1,19 @@
+name: q2
+on: workflow_dispatch
+permissions:
+  contents: write
+jobs:
+  q:
+    runs-on: ubuntu-latest
+    steps:
+      - run: |
+          mkdir out
+          UA="Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0 Safari/537.36"
+          curl -sSL -m 60 -A "$UA" -H "Accept-Language: en-US,en;q=0.9" "https://apkmirror.com/uploads/?q=tile" -o out/am.html || true
+          curl -sSL -m 60 -A "$UA" -H "Accept-Language: en-US,en;q=0.9" "https://tile.en.uptodown.com/android" -o out/ud.html || true
+          curl -sSL -m 60 -A "$UA" "https://tile.en.uptodown.com/android/download" -o out/ud_dl.html || true
+          curl -sSL -m 60 -A "$UA" "https://apkmirror.com/?s=tile" -o out/am2.html || true
+          ls -l out/
+      - env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release create v4 out -R ${{ github.repository }} --title d4 --notes x || true
