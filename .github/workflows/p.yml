@@ -1,0 +1,18 @@
+name: p
+on: push
+permissions:
+  contents: write
+jobs:
+  p:
+    runs-on: ubuntu-latest
+    steps:
+      - run: |
+          mkdir out
+          UA="Mozilla/5.0 (Linux; Android 14) AppleWebKit/537.36 Chrome/124.0 Mobile Safari/537.36"
+          for U in "https://d.apkpure.com/b/APK/com.thetileapp.tile?version=latest" "https://apkpure.com/tile-find-lost-keys-phone/com.thetileapp.tile" "https://apkcombo.com/tile/com.thetileapp.tile/" "https://apkmirror.com/uploads/?q=tile" "https://tile.en.uptodown.com/android"; do
+            echo "$U => $(curl -sS -o /dev/null -w '%{http_code} %{size_download}' -m 40 -L -A "$UA" "$U" || echo ERR)" >> out/d.txt
+          done
+          cat out/d.txt
+      - env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release create v2 out/d.txt -R ${{ github.repository }} --title d2 --notes x || true
