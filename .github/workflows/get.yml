@@ -1,0 +1,25 @@
+name: get-tile
+on: [push, workflow_dispatch]
+jobs:
+  get:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Fetch
+        run: |
+          mkdir -p out
+          UA="Mozilla/5.0 (Linux; Android 14) AppleWebKit/537.36 Chrome/124.0 Mobile Safari/537.36"
+          for U in "https://d.apkpure.com/b/APK/com.thetileapp.tile?version=latest" "https://d.apkpure.com/b/XAPK/com.thetileapp.tile?version=latest"; do
+            echo "try $U"
+            curl -fL --retry 2 --max-time 180 -A "$UA" -o out/tile.apk "$U" && break
+          done
+          if [ ! -s out/tile.apk ]; then
+            curl -fsSL "https://ws75.aptoide.com/api/7/apps/search?query=com.thetileapp.tile&limit=20" -o out/apt.json || true
+            U=$(jq -r '.datasets.search.data.list[]|select(.package=="com.thetileapp.tile")|.file.path' out/apt.json 2>/dev/null | head -1)
+            if [ -n "$U" ] && [ "$U" != "null" ]; then curl -fL --retry 2 --max-time 240 -A "$UA" -o out/tile.apk "$U"; fi
+          fi
+          ls -la out/
+      - uses: actions/upload-artifact@v4
+        with:
+          name: tile-apk
+          path: out/
+
